@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>ProCourt 籃球計分板</title>
+  <style>
+    :root {
+      --bg: #07090e;
+      --surface: rgba(255, 255, 255, 0.055);
+      --surface-hover: rgba(255, 255, 255, 0.11);
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --home-color: #38bdf8;
+      --home-glow: rgba(56, 189, 248, 0.35);
+      --guest-color: #fb7185;
+      --guest-glow: rgba(251, 113, 133, 0.35);
+      --amber: #fbbf24;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background:
+        radial-gradient(circle at 18% 25%, var(--home-glow), transparent 48%),
+        radial-gradient(circle at 82% 25%, var(--guest-glow), transparent 48%),
+        var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: calc(env(safe-area-inset-top, 10px) + 8px) 16px calc(env(safe-area-inset-bottom, 12px) + 8px);
+      transition: background 0.3s ease;
+    }
+    body.buzzer-flash { animation: buzzerPulse 0.35s infinite alternate; }
+    @keyframes buzzerPulse {
+      from { background-color: var(--bg); }
+      to { background-color: rgba(239, 68, 68, 0.38); }
+    }
+
+    /* 頂部控制列 */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto 10px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      font-size: 0.92rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand-dot {
+      width: 9px; height: 9px; border-radius: 50%;
+      background: var(--amber);
+      box-shadow: 0 0 10px var(--amber);
+    }
+    .top-tools { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chip-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chip-btn:active { transform: scale(0.95); }
+
+    /* 主計分板三欄佈局 */
+    .board {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 14px;
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      align-items: stretch;
+    }
+    @media (max-width: 780px) {
+      .board {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      .center-col { order: -1; }
+    }
+
+    /* 隊伍卡片 */
+    .team-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      backdrop-filter: blur(16px);
+      position: relative;
+    }
+    .team-card.home { border-top: 3px solid var(--home-color); }
+    .team-card.guest { border-top: 3px solid var(--guest-color); }
+
+    .team-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .team-name-input {
+      background: transparent;
+      border: 1px dashed transparent;
+      border-radius: 10px;
+      color: var(--text);
+      font-size: clamp(1.25rem, 2.8vw, 1.75rem);
+      font-weight: 800;
+      text-align: center;
+      width: 100%;
+      padding: 4px 8px;
+      outline: none;
+      user-select: text;
+    }
+    .team-name-input:hover, .team-name-input:focus {
+      border-color: var(--border);
+      background: rgba(255,255,255,0.06);
+    }
+    .color-cycle {
+      width: 22px; height: 22px; border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.35);
+      cursor: pointer; flex-shrink: 0;
+    }
+
+    /* 大比分數字 */
+    .score-num {
+      font-size: clamp(4.8rem, 13vw, 8.8rem);
+      font-weight: 900;
+      line-height: 1;
+      margin: 10px 0;
+      font-variant-numeric: tabular-nums;
+      transition: transform 0.14s ease;
+    }
+    .home .score-num { color: var(--home-color); text-shadow: 0 0 36px var(--home-glow); }
+    .guest .score-num { color: var(--guest-color); text-shadow: 0 0 36px var(--guest-glow); }
+    .score-num.pop { transform: scale(1.08); }
+
+    /* 加減分按鈕列（+1, +2, +3, +5, -1, -2） */
+    .score-btns {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      width: 100%;
+      margin-bottom: 14px;
+    }
+    .sub-btns {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      width: 100%;
+      margin-bottom: 14px;
+    }
+    .s-btn {
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.08);
+      color: var(--text);
+      padding: 11px 4px;
+      border-radius: 14px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.12s;
+    }
+    .s-btn:active { transform: scale(0.93); }
+    .home .s-btn.plus { border-color: rgba(56,189,248,0.35); background: rgba(56,189,248,0.14); }
+    .guest .s-btn.plus { border-color: rgba(251,113,133,0.35); background: rgba(251,113,133,0.14); }
+    .s-btn.minus {
+      background: rgba(255,255,255,0.04);
+      color: var(--muted);
+      font-size: 0.95rem;
+      padding: 8px 4px;
+    }
+
+    /* 隊伍犯規與加罰指示 */
+    .foul-box {
+      width: 100%;
+      background: rgba(0,0,0,0.28);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .foul-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .bonus-tag {
+      background: rgba(255,255,255,0.08);
+      color: var(--muted);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+    }
+    .bonus-tag.active {
+      background: var(--danger);
+      color: #fff;
+      box-shadow: 0 0 14px rgba(239, 68, 68, 0.7);
+    }
+    .foul-dots {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+    }
+    .f-dot {
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.2);
+      transition: 0.2s;
+    }
+    .f-dot.on {
+      background: var(--amber);
+      border-color: var(--amber);
+      box-shadow: 0 0 10px rgba(251, 191, 36, 0.7);
+    }
+    .f-dot.on.fifth {
+      background: var(--danger);
+      border-color: var(--danger);
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.85);
+    }
+    .foul-ctrl {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+    }
+    .foul-ctrl button {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* 中央計時器與節數控制欄 */
+    .center-col {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 18px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      min-width: 260px;
+      backdrop-filter: blur(16px);
+    }
+
+    /* 節數與球權箭頭 */
+    .period-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    .poss-arrow {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .poss-arrow.active {
+      background: var(--amber);
+      color: #050608;
+      border-color: var(--amber);
+      box-shadow: 0 0 14px rgba(251, 191, 36, 0.6);
+    }
+    .period-badge {
+      background: rgba(0,0,0,0.35);
+      border: 1px solid var(--border);
+      padding: 6px 18px;
+      border-radius: 999px;
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: var(--amber);
+      letter-spacing: 0.08em;
+      cursor: pointer;
+    }
+    .period-btns {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .p-mini {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .p-mini.active {
+      background: var(--amber);
+      color: #050608;
+      border-color: var(--amber);
+    }
+
+    /* 單節倒計時顯示 */
+    .game-clock {
+      font-size: clamp(3rem, 7vw, 4.6rem);
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      background: rgba(0, 0, 0, 0.42);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 10px 20px;
+      width: 100%;
+      text-align: center;
+      margin: 4px 0 12px;
+      text-shadow: 0 0 24px rgba(255,255,255,0.2);
+    }
+    .game-clock.urgent {
+      color: var(--danger);
+      border-color: rgba(239, 68, 68, 0.5);
+      text-shadow: 0 0 24px rgba(239, 68, 68, 0.6);
+    }
+
+    /* 客製化微縮上下箭頭時間微調 */
+    .time-adjust {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .num-spinner {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(0,0,0,0.3);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 2px 3px 2px 6px;
+    }
+    .num-spinner input[type="number"]::-webkit-inner-spin-button,
+    .num-spinner input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    .num-spinner input[type="number"] {
+      -moz-appearance: textfield;
+      appearance: textfield;
+      width: 30px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 0.98rem;
+      font-weight: 800;
+      text-align: center;
+      outline: none;
+      user-select: text;
+    }
+    .spin-arrows { display: flex; flex-direction: column; gap: 2px; }
+    .spin-btn {
+      width: 16px; height: 13px; padding: 0; border: none; border-radius: 3px;
+      background: rgba(255,255,255,0.09); color: var(--muted);
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .spin-btn:hover { background: rgba(251,191,36,0.25); color: var(--amber); }
+    .spin-btn svg { width: 9px; height: 9px; stroke: currentColor; stroke-width: 2.6; fill: none; }
+
+    .clock-presets {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .clock-actions {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+    }
+    .btn-start {
+      flex: 2;
+      background: #22c55e;
+      color: #050608;
+      border: none;
+      padding: 12px 10px;
+      border-radius: 14px;
+      font-size: 1rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .btn-start.running { background: var(--amber); }
+    .btn-reset {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px 8px;
+      border-radius: 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand"><span class="brand-dot"></span>PROCOURT 籃球計分板</div>
+    <div class="top-tools">
+      <button class="chip-btn" onclick="playBuzzer()">📢 鳴笛測試</button>
+      <button class="chip-btn" onclick="nextPeriodAndClearFouls()">下一節（清除犯規）</button>
+      <button class="chip-btn" onclick="resetAllGame()">全部歸零</button>
+    </div>
+  </header>
+
+  <main class="board">
+    <!-- 主隊 HOME -->
+    <section class="team-card home" id="cardHome">
+      <div class="team-header">
+        <input class="team-name-input" id="nameHome" value="主隊 HOME" aria-label="主隊名稱" />
+        <div class="color-cycle" id="colorHome" style="background:#38bdf8" onclick="cycleTeamColor('home')" title="切換隊伍代表色"></div>
+      </div>
+
+      <div class="score-num" id="scoreHome">0</div>
+
+      <div style="width:100%">
+        <div class="score-btns">
+          <button class="s-btn plus" onclick="addScore('home', 1)">+1</button>
+          <button class="s-btn plus" onclick="addScore('home', 2)">+2</button>
+          <button class="s-btn plus" onclick="addScore('home', 3)">+3</button>
+          <button class="s-btn plus" onclick="addScore('home', 5)">+5</button>
+        </div>
+        <div class="sub-btns">
+          <button class="s-btn minus" onclick="addScore('home', -1)">-1</button>
+          <button class="s-btn minus" onclick="addScore('home', -2)">-2</button>
+        </div>
+      </div>
+
+      <div class="foul-box">
+        <div class="foul-top">
+          <span>單節犯規：<strong id="foulCountHome">0</strong> / 5</span>
+          <span class="bonus-tag" id="bonusHome">BONUS 加罰</span>
+        </div>
+        <div class="foul-dots" id="dotsHome">
+          <div class="f-dot"></div><div class="f-dot"></div><div class="f-dot"></div><div class="f-dot"></div><div class="f-dot"></div>
+        </div>
+        <div class="foul-ctrl">
+          <button onclick="addFoul('home', 1)">犯規 +1</button>
+          <button onclick="addFoul('home', -1)">-1</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 中央計時與節數欄 -->
+    <section class="center-col">
+      <div class="period-row">
+        <button class="poss-arrow active" id="possLeft" onclick="setPossession('left')" title="主隊球權">◀</button>
+        <div class="period-badge" id="periodBadge" onclick="cyclePeriod()">Q1</div>
+        <button class="poss-arrow" id="possRight" onclick="setPossession('right')" title="客隊球權">▶</button>
+      </div>
+
+      <div class="period-btns" id="periodBtns">
+        <button class="p-mini active" onclick="setPeriod('Q1')">Q1</button>
+        <button class="p-mini" onclick="setPeriod('Q2')">Q2</button>
+        <button class="p-mini" onclick="setPeriod('Q3')">Q3</button>
+        <button class="p-mini" onclick="setPeriod('Q4')">Q4</button>
+        <button class="p-mini" onclick="setPeriod('OT')">OT</button>
+      </div>
+
+      <div class="game-clock" id="gameClock">10:00</div>
+
+      <div class="clock-presets">
+        <button class="chip-btn" onclick="setClockSeconds(600)">10 分 (FIBA)</button>
+        <button class="chip-btn" onclick="setClockSeconds(720)">12 分 (NBA)</button>
+        <button class="chip-btn" onclick="setClockSeconds(300)">5 分 (OT)</button>
+      </div>
+
+      <div class="time-adjust">
+        <div class="num-spinner">
+          <input type="number" id="inMin" min="0" max="99" value="10">
+          <div class="spin-arrows">
+            <button type="button" class="spin-btn" onclick="stepInput('inMin', 1)"><svg viewBox="0 0 12 12"><polyline points="2.5 7.5 6 4 9.5 7.5"></polyline></svg></button>
+            <button type="button" class="spin-btn" onclick="stepInput('inMin', -1)"><svg viewBox="0 0 12 12"><polyline points="2.5 4.5 6 8 9.5 4.5"></polyline></svg></button>
+          </div>
+        </div>
+        <span style="font-size:0.8rem;color:var(--muted)">分</span>
+        <div class="num-spinner">
+          <input type="number" id="inSec" min="0" max="59" value="0">
+          <div class="spin-arrows">
+            <button type="button" class="spin-btn" onclick="stepInput('inSec', 1)"><svg viewBox="0 0 12 12"><polyline points="2.5 7.5 6 4 9.5 7.5"></polyline></svg></button>
+            <button type="button" class="spin-btn" onclick="stepInput('inSec', -1)"><svg viewBox="0 0 12 12"><polyline points="2.5 4.5 6 8 9.5 4.5"></polyline></svg></button>
+          </div>
+        </div>
+        <span style="font-size:0.8rem;color:var(--muted)">秒</span>
+        <button class="chip-btn" onclick="applyCustomClock()">套用</button>
+      </div>
+
+      <div class="clock-actions">
+        <button class="btn-start" id="startBtn" onclick="toggleClock()">開始計時</button>
+        <button class="btn-reset" onclick="resetClock()">重設</button>
+      </div>
+    </section>
+
+    <!-- 客隊 GUEST -->
+    <section class="team-card guest" id="cardGuest">
+      <div class="team-header">
+        <input class="team-name-input" id="nameGuest" value="客隊 GUEST" aria-label="客隊名稱" />
+        <div class="color-cycle" id="colorGuest" style="background:#fb7185" onclick="cycleTeamColor('guest')" title="切換隊伍代表色"></div>
+      </div>
+
+      <div class="score-num" id="scoreGuest">0</div>
+
+      <div style="width:100%">
+        <div class="score-btns">
+          <button class="s-btn plus" onclick="addScore('guest', 1)">+1</button>
+          <button class="s-btn plus" onclick="addScore('guest', 2)">+2</button>
+          <button class="s-btn plus" onclick="addScore('guest', 3)">+3</button>
+          <button class="s-btn plus" onclick="addScore('guest', 5)">+5</button>
+        </div>
+        <div class="sub-btns">
+          <button class="s-btn minus" onclick="addScore('guest', -1)">-1</button>
+          <button class="s-btn minus" onclick="addScore('guest', -2)">-2</button>
+        </div>
+      </div>
+
+      <div class="foul-box">
+        <div class="foul-top">
+          <span>單節犯規：<strong id="foulCountGuest">0</strong> / 5</span>
+          <span class="bonus-tag" id="bonusGuest">BONUS 加罰</span>
+        </div>
+        <div class="foul-dots" id="dotsGuest">
+          <div class="f-dot"></div><div class="f-dot"></div><div class="f-dot"></div><div class="f-dot"></div><div class="f-dot"></div>
+        </div>
+        <div class="foul-ctrl">
+          <button onclick="addFoul('guest', 1)">犯規 +1</button>
+          <button onclick="addFoul('guest', -1)">-1</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const scores = { home: 0, guest: 0 };
+    const fouls = { home: 0, guest: 0 };
+    const periods = ['Q1', 'Q2', 'Q3', 'Q4', 'OT'];
+    let currentPeriod = 'Q1';
+
+    const palette = [
+      { hex: '#38bdf8', glow: 'rgba(56, 189, 248, 0.35)' },
+      { hex: '#fb7185', glow: 'rgba(251, 113, 133, 0.35)' },
+      { hex: '#34d399', glow: 'rgba(52, 211, 153, 0.35)' },
+      { hex: '#fbbf24', glow: 'rgba(251, 191, 36, 0.35)' },
+      { hex: '#a78bfa', glow: 'rgba(167, 139, 250, 0.35)' },
+      { hex: '#f97316', glow: 'rgba(249, 115, 22, 0.35)' }
+    ];
+    const colorIdx = { home: 0, guest: 1 };
+
+    function cycleTeamColor(team) {
+      colorIdx[team] = (colorIdx[team] + 1) % palette.length;
+      const c = palette[colorIdx[team]];
+      document.documentElement.style.setProperty(`--${team}-color`, c.hex);
+      document.documentElement.style.setProperty(`--${team}-glow`, c.glow);
+      document.getElementById(team === 'home' ? 'colorHome' : 'colorGuest').style.background = c.hex;
+    }
+
+    function addScore(team, delta) {
+      scores[team] = Math.max(0, scores[team] + delta);
+      const el = document.getElementById(team === 'home' ? 'scoreHome' : 'scoreGuest');
+      el.textContent = scores[team];
+      el.classList.remove('pop');
+      void el.offsetWidth;
+      el.classList.add('pop');
+      setTimeout(() => el.classList.remove('pop'), 160);
+    }
+
+    function addFoul(team, delta) {
+      fouls[team] = Math.max(0, Math.min(5, fouls[team] + delta));
+      renderFouls(team);
+    }
+
+    function renderFouls(team) {
+      const count = fouls[team];
+      document.getElementById(team === 'home' ? 'foulCountHome' : 'foulCountGuest').textContent = count;
+      const dots = document.getElementById(team === 'home' ? 'dotsHome' : 'dotsGuest').children;
+      for (let i = 0; i < 5; i++) {
+        dots[i].classList.toggle('on', i < count);
+        dots[i].classList.toggle('fifth', i === 4 && count >= 5);
+      }
+      document.getElementById(team === 'home' ? 'bonusHome' : 'bonusGuest').classList.toggle('active', count >= 5);
+    }
+
+    function setPeriod(p) {
+      currentPeriod = p;
+      document.getElementById('periodBadge').textContent = p;
+      document.querySelectorAll('#periodBtns .p-mini').forEach(btn => {
+        btn.classList.toggle('active', btn.textContent === p);
+      });
+    }
+
+    function cyclePeriod() {
+      const next = periods[(periods.indexOf(currentPeriod) + 1) % periods.length];
+      setPeriod(next);
+    }
+
+    function nextPeriodAndClearFouls() {
+      cyclePeriod();
+      fouls.home = 0;
+      fouls.guest = 0;
+      renderFouls('home');
+      renderFouls('guest');
+      resetClock();
+    }
+
+    function setPossession(side) {
+      document.getElementById('possLeft').classList.toggle('active', side === 'left');
+      document.getElementById('possRight').classList.toggle('active', side === 'right');
+    }
+
+    // 體育館蜂鳴器長音
+    function playBuzzer() {
+      document.body.classList.add('buzzer-flash');
+      setTimeout(() => document.body.classList.remove('buzzer-flash'), 1800);
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc1 = ctx.createOscillator();
+        const osc2 = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc1.type = 'sawtooth';
+        osc2.type = 'square';
+        osc1.frequency.value = 185;
+        osc2.frequency.value = 277;
+        gain.gain.setValueAtTime(0.45, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 1.5);
+        osc1.connect(gain); osc2.connect(gain); gain.connect(ctx.destination);
+        osc1.start(); osc2.start();
+        osc1.stop(ctx.currentTime + 1.55);
+        osc2.stop(ctx.currentTime + 1.55);
+      } catch (e) {}
+    }
+
+    // 倒計時器（精準十分之一秒）
+    let defaultTenths = 6000; // 10:00
+    let remainTenths = 6000;
+    let clockTimer = null;
+
+    function renderClock() {
+      const el = document.getElementById('gameClock');
+      const pad = n => String(n).padStart(2, '0');
+      if (remainTenths < 100) {
+        const sec = Math.floor(remainTenths / 10);
+        const t = remainTenths % 10;
+        el.textContent = `${pad(sec)}.${t}`;
+        el.classList.add('urgent');
+      } else {
+        const totalSec = Math.ceil(remainTenths / 10);
+        const m = Math.floor(totalSec / 60);
+        const s = totalSec % 60;
+        el.textContent = `${pad(m)}:${pad(s)}`;
+        el.classList.toggle('urgent', totalSec <= 10);
+      }
+    }
+
+    function setClockSeconds(sec) {
+      clearInterval(clockTimer);
+      clockTimer = null;
+      defaultTenths = sec * 10;
+      remainTenths = defaultTenths;
+      document.getElementById('inMin').value = Math.floor(sec / 60);
+      document.getElementById('inSec').value = sec % 60;
+      const btn = document.getElementById('startBtn');
+      btn.textContent = '開始計時';
+      btn.classList.remove('running');
+      renderClock();
+    }
+
+    function stepInput(id, delta) {
+      const el = document.getElementById(id);
+      const min = parseInt(el.min, 10) || 0;
+      const max = parseInt(el.max, 10) || 59;
+      let val = (parseInt(el.value, 10) || 0) + delta;
+      if (val > max) val = min;
+      if (val < min) val = max;
+      el.value = val;
+    }
+
+    function applyCustomClock() {
+      const m = Math.max(0, parseInt(document.getElementById('inMin').value, 10) || 0);
+      const s = Math.max(0, parseInt(document.getElementById('inSec').value, 10) || 0);
+      const total = m * 60 + s;
+      if (total > 0) setClockSeconds(total);
+    }
+
+    function toggleClock() {
+      const btn = document.getElementById('startBtn');
+      if (clockTimer) {
+        clearInterval(clockTimer);
+        clockTimer = null;
+        btn.textContent = '繼續計時';
+        btn.classList.remove('running');
+      } else {
+        if (remainTenths <= 0) remainTenths = defaultTenths;
+        btn.textContent = '暫停';
+        btn.classList.add('running');
+        clockTimer = setInterval(() => {
+          remainTenths--;
+          renderClock();
+          if (remainTenths <= 0) {
+            clearInterval(clockTimer);
+            clockTimer = null;
+            btn.textContent = '開始計時';
+            btn.classList.remove('running');
+            playBuzzer();
+          }
+        }, 100);
+      }
+    }
+
+    function resetClock() {
+      clearInterval(clockTimer);
+      clockTimer = null;
+      remainTenths = defaultTenths;
+      const btn = document.getElementById('startBtn');
+      btn.textContent = '開始計時';
+      btn.classList.remove('running');
+      renderClock();
+    }
+
+    function resetAllGame() {
+      scores.home = 0; scores.guest = 0;
+      document.getElementById('scoreHome').textContent = '0';
+      document.getElementById('scoreGuest').textContent = '0';
+      fouls.home = 0; fouls.guest = 0;
+      renderFouls('home'); renderFouls('guest');
+      setPeriod('Q1');
+      resetClock();
+    }
+  </script>
+</body>
+</html>
