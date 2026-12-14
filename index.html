@@ -19,6 +19,7 @@
       --guest-color: #fb7185;
       --guest-glow: rgba(251, 113, 133, 0.35);
       --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.18);
       --danger: #ef4444;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
@@ -79,6 +80,12 @@
       cursor: pointer;
     }
     .chip-btn:active { transform: scale(0.95); }
+    .chip-btn.weba-btn {
+      border-color: var(--amber);
+      background: var(--amber-soft);
+      color: var(--amber);
+      font-weight: 800;
+    }
 
     /* 主計分板三欄佈局 */
     .board {
@@ -403,6 +410,8 @@
       display: flex;
       gap: 6px;
       margin-bottom: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
     }
     .clock-actions {
       display: flex;
@@ -502,6 +511,7 @@
       <div class="game-clock" id="gameClock">10:00</div>
 
       <div class="clock-presets">
+        <button class="chip-btn weba-btn" onclick="setClockSeconds(365)">WeBA (6分05秒)</button>
         <button class="chip-btn" onclick="setClockSeconds(600)">10 分 (FIBA)</button>
         <button class="chip-btn" onclick="setClockSeconds(720)">12 分 (NBA)</button>
         <button class="chip-btn" onclick="setClockSeconds(300)">5 分 (OT)</button>
