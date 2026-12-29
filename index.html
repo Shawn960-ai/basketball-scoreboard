@@ -581,7 +581,7 @@
         </div>
         <div class="shot-actions">
           <button class="chip-btn" id="shotToggleBtn" onclick="toggleShotClock()">小表啟停</button>
-          <button class="chip-btn" onclick="resetShotClock()">重置 (Tab)</button>
+          <button class="chip-btn" onclick="resetShotClock(false)">重置 (Tab)</button>
         </div>
       </div>
 
@@ -951,9 +951,14 @@
       }
 
       if (e.key === 'Tab') {
+        const tag = e.target && e.target.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target.isContentEditable) {
+          return;
+        }
         e.preventDefault();
+        e.stopPropagation();
         if (e.repeat) return;
-        resetShotClock();
+        resetShotClock(true); // ← 改成這樣，按 Tab 才會自己開始
         return;
       }
 
