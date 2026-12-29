@@ -906,12 +906,19 @@
       }
     }
 
-    function resetShotClock() {
+    // 僅重置並保持暫停（給按鈕用）
+    function resetShotClock(autoStart = false) {
       clearInterval(shotTimer);
+      shotTimer = null;
       shotRemainTenths = shotDefaultTenths;
       renderShotClock();
 
       const btn = document.getElementById('shotToggleBtn');
+      if (!autoStart) {
+        btn.textContent = '小表啟停';
+        return;
+      }
+
       btn.textContent = '小表暫停';
       shotTimer = setInterval(() => {
         shotRemainTenths--;
@@ -924,6 +931,7 @@
         }
       }, 100);
     }
+    
     
     function resetAllGame() {
       scores.home = 0; scores.guest = 0;
