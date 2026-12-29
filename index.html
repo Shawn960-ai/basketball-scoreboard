@@ -908,12 +908,23 @@
 
     function resetShotClock() {
       clearInterval(shotTimer);
-      shotTimer = null;
       shotRemainTenths = shotDefaultTenths;
-      document.getElementById('shotToggleBtn').textContent = '小表啟停';
       renderShotClock();
-    }
 
+      const btn = document.getElementById('shotToggleBtn');
+      btn.textContent = '小表暫停';
+      shotTimer = setInterval(() => {
+        shotRemainTenths--;
+        renderShotClock();
+        if (shotRemainTenths <= 0) {
+          clearInterval(shotTimer);
+          shotTimer = null;
+          btn.textContent = '小表啟停';
+          playBuzzer();
+        }
+      }, 100);
+    }
+    
     function resetAllGame() {
       scores.home = 0; scores.guest = 0;
       document.getElementById('scoreHome').textContent = '0';
