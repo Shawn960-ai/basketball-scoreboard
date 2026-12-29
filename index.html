@@ -35,7 +35,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: calc(env(safe-area-inset-top, 10px) + 8px) 16px calc(env(safe-area-inset-bottom, 12px) + 8px);
+      padding: calc(env(safe-area-inset-top, 10px) + 12px) 16px calc(env(safe-area-inset-bottom, 12px) + 12px);
       transition: background 0.3s ease;
     }
     body.buzzer-flash { animation: buzzerPulse 0.35s infinite alternate; }
@@ -51,7 +51,7 @@
       align-items: center;
       max-width: 1120px;
       width: 100%;
-      margin: 0 auto 10px;
+      margin: 0 auto 18px;
       gap: 8px;
       flex-wrap: wrap;
     }
@@ -68,14 +68,22 @@
       background: var(--amber);
       box-shadow: 0 0 10px var(--amber);
     }
-    .top-tools { display: flex; gap: 8px; flex-wrap: wrap; }
+    .top-tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .hotkey-hint {
+      font-size: 0.74rem;
+      color: var(--muted);
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
     .chip-btn {
       background: var(--surface);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 6px 12px;
+      padding: 6px 11px;
       border-radius: 999px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
     }
@@ -86,22 +94,28 @@
       color: var(--amber);
       font-weight: 800;
     }
+    .chip-btn.active-preset {
+      background: var(--amber);
+      color: #050608;
+      border-color: var(--amber);
+    }
 
-    /* 主計分板三欄佈局 */
+    /* 主計分板三欄佈局：往下挪動＋縮小欄距 */
     .board {
       flex: 1;
       display: grid;
       grid-template-columns: 1fr auto 1fr;
-      gap: 14px;
+      gap: 10px;
       max-width: 1120px;
       width: 100%;
-      margin: 0 auto;
+      margin: 12px auto 0;
       align-items: stretch;
     }
     @media (max-width: 780px) {
       .board {
         grid-template-columns: 1fr;
-        gap: 12px;
+        gap: 10px;
+        margin-top: 8px;
       }
       .center-col { order: -1; }
     }
@@ -110,8 +124,8 @@
     .team-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 26px;
-      padding: 18px 16px;
+      border-radius: 24px;
+      padding: 14px 14px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -127,7 +141,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
     }
     .team-name-input {
       background: transparent;
@@ -138,7 +152,7 @@
       font-weight: 800;
       text-align: center;
       width: 100%;
-      padding: 4px 8px;
+      padding: 2px 6px;
       outline: none;
       user-select: text;
     }
@@ -154,10 +168,10 @@
 
     /* 大比分數字 */
     .score-num {
-      font-size: clamp(4.8rem, 13vw, 8.8rem);
+      font-size: clamp(4.6rem, 12vw, 8.4rem);
       font-weight: 900;
       line-height: 1;
-      margin: 10px 0;
+      margin: 4px 0;
       font-variant-numeric: tabular-nums;
       transition: transform 0.14s ease;
     }
@@ -165,28 +179,28 @@
     .guest .score-num { color: var(--guest-color); text-shadow: 0 0 36px var(--guest-glow); }
     .score-num.pop { transform: scale(1.08); }
 
-    /* 加減分按鈕列（+1, +2, +3, +5, -1, -2） */
+    /* 加減分按鈕列 */
     .score-btns {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
+      gap: 6px;
       width: 100%;
-      margin-bottom: 14px;
+      margin-bottom: 6px;
     }
     .sub-btns {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
+      gap: 6px;
       width: 100%;
-      margin-bottom: 14px;
+      margin-bottom: 10px;
     }
     .s-btn {
       border: 1px solid var(--border);
       background: rgba(255,255,255,0.08);
       color: var(--text);
-      padding: 11px 4px;
-      border-radius: 14px;
-      font-size: 1.05rem;
+      padding: 10px 4px;
+      border-radius: 13px;
+      font-size: 1.02rem;
       font-weight: 800;
       cursor: pointer;
       transition: 0.12s;
@@ -197,8 +211,8 @@
     .s-btn.minus {
       background: rgba(255,255,255,0.04);
       color: var(--muted);
-      font-size: 0.95rem;
-      padding: 8px 4px;
+      font-size: 0.92rem;
+      padding: 7px 4px;
     }
 
     /* 隊伍犯規與加罰指示 */
@@ -206,17 +220,17 @@
       width: 100%;
       background: rgba(0,0,0,0.28);
       border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 16px;
-      padding: 10px 12px;
+      border-radius: 15px;
+      padding: 8px 10px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
     }
     .foul-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 700;
     }
     .bonus-tag {
@@ -224,7 +238,7 @@
       color: var(--muted);
       padding: 2px 9px;
       border-radius: 999px;
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 800;
       letter-spacing: 0.05em;
     }
@@ -236,10 +250,10 @@
     .foul-dots {
       display: flex;
       justify-content: center;
-      gap: 8px;
+      gap: 7px;
     }
     .f-dot {
-      width: 16px; height: 16px;
+      width: 15px; height: 15px;
       border-radius: 50%;
       background: rgba(255,255,255,0.12);
       border: 1px solid rgba(255,255,255,0.2);
@@ -266,39 +280,99 @@
       color: var(--text);
       padding: 4px 14px;
       border-radius: 999px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 700;
       cursor: pointer;
     }
 
-    /* 中央計時器與節數控制欄 */
+    /* 中央計時器與節數控制欄：收緊間距 */
     .center-col {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 26px;
-      padding: 18px 18px;
+      border-radius: 24px;
+      padding: 12px 14px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      min-width: 260px;
+      gap: 6px;
+      min-width: 268px;
       backdrop-filter: blur(16px);
+    }
+
+    /* 24秒進攻計時器區塊 */
+    .shot-clock-box {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.34);
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      border-radius: 16px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .shot-top {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .shot-label {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--amber);
+      letter-spacing: 0.06em;
+    }
+    .shot-num {
+      font-size: 1.85rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: var(--amber);
+      line-height: 1;
+      text-shadow: 0 0 16px rgba(251, 191, 36, 0.45);
+    }
+    .shot-num.urgent {
+      color: var(--danger);
+      text-shadow: 0 0 18px rgba(239, 68, 68, 0.75);
+    }
+    .shot-presets {
+      display: flex;
+      gap: 5px;
+      width: 100%;
+      justify-content: center;
+    }
+    .shot-presets .chip-btn {
+      flex: 1;
+      padding: 4px 6px;
+      font-size: 0.72rem;
+      text-align: center;
+    }
+    .shot-actions {
+      display: flex;
+      gap: 5px;
+      width: 100%;
+    }
+    .shot-actions .chip-btn {
+      flex: 1;
+      padding: 5px 6px;
+      font-size: 0.74rem;
     }
 
     /* 節數與球權箭頭 */
     .period-row {
       display: flex;
       align-items: center;
-      gap: 12px;
-      margin-bottom: 8px;
+      gap: 10px;
     }
     .poss-arrow {
       background: rgba(255,255,255,0.06);
       border: 1px solid var(--border);
       color: var(--muted);
-      width: 34px; height: 34px;
+      width: 32px; height: 32px;
       border-radius: 50%;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       cursor: pointer;
       display: flex; align-items: center; justify-content: center;
     }
@@ -311,9 +385,9 @@
     .period-badge {
       background: rgba(0,0,0,0.35);
       border: 1px solid var(--border);
-      padding: 6px 18px;
+      padding: 5px 16px;
       border-radius: 999px;
-      font-size: 1.15rem;
+      font-size: 1.08rem;
       font-weight: 900;
       color: var(--amber);
       letter-spacing: 0.08em;
@@ -321,16 +395,15 @@
     }
     .period-btns {
       display: flex;
-      gap: 6px;
-      margin-bottom: 12px;
+      gap: 5px;
     }
     .p-mini {
       background: rgba(255,255,255,0.06);
       border: 1px solid var(--border);
       color: var(--muted);
-      padding: 4px 10px;
+      padding: 3px 9px;
       border-radius: 999px;
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       font-weight: 700;
       cursor: pointer;
     }
@@ -342,18 +415,17 @@
 
     /* 單節倒計時顯示 */
     .game-clock {
-      font-size: clamp(3rem, 7vw, 4.6rem);
+      font-size: clamp(2.8rem, 6.5vw, 4.3rem);
       font-weight: 900;
       font-variant-numeric: tabular-nums;
       letter-spacing: -0.02em;
       color: #ffffff;
       background: rgba(0, 0, 0, 0.42);
       border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 10px 20px;
+      border-radius: 18px;
+      padding: 8px 16px;
       width: 100%;
       text-align: center;
-      margin: 4px 0 12px;
       text-shadow: 0 0 24px rgba(255,255,255,0.2);
     }
     .game-clock.urgent {
@@ -367,8 +439,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      margin-bottom: 12px;
+      gap: 5px;
       flex-wrap: wrap;
     }
     .num-spinner {
@@ -387,11 +458,11 @@
     .num-spinner input[type="number"] {
       -moz-appearance: textfield;
       appearance: textfield;
-      width: 30px;
+      width: 28px;
       border: none;
       background: transparent;
       color: var(--text);
-      font-size: 0.98rem;
+      font-size: 0.94rem;
       font-weight: 800;
       text-align: center;
       outline: none;
@@ -399,7 +470,7 @@
     }
     .spin-arrows { display: flex; flex-direction: column; gap: 2px; }
     .spin-btn {
-      width: 16px; height: 13px; padding: 0; border: none; border-radius: 3px;
+      width: 16px; height: 12px; padding: 0; border: none; border-radius: 3px;
       background: rgba(255,255,255,0.09); color: var(--muted);
       display: flex; align-items: center; justify-content: center; cursor: pointer;
     }
@@ -408,14 +479,17 @@
 
     .clock-presets {
       display: flex;
-      gap: 6px;
-      margin-bottom: 12px;
+      gap: 5px;
       flex-wrap: wrap;
       justify-content: center;
     }
+    .clock-presets .chip-btn {
+      padding: 4px 9px;
+      font-size: 0.74rem;
+    }
     .clock-actions {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       width: 100%;
     }
     .btn-start {
@@ -423,9 +497,9 @@
       background: #22c55e;
       color: #050608;
       border: none;
-      padding: 12px 10px;
-      border-radius: 14px;
-      font-size: 1rem;
+      padding: 10px 10px;
+      border-radius: 13px;
+      font-size: 0.96rem;
       font-weight: 900;
       cursor: pointer;
     }
@@ -435,9 +509,9 @@
       background: var(--surface);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 12px 8px;
-      border-radius: 14px;
-      font-size: 0.9rem;
+      padding: 10px 8px;
+      border-radius: 13px;
+      font-size: 0.88rem;
       font-weight: 700;
       cursor: pointer;
     }
@@ -448,6 +522,7 @@
   <header class="topbar">
     <div class="brand"><span class="brand-dot"></span>PROCOURT 籃球計分板</div>
     <div class="top-tools">
+      <span class="hotkey-hint">←/→ 加分・Space 大表啟停・Tab 重置小表</span>
       <button class="chip-btn" onclick="playBuzzer()">📢 鳴笛測試</button>
       <button class="chip-btn" onclick="nextPeriodAndClearFouls()">下一節（清除犯規）</button>
       <button class="chip-btn" onclick="resetAllGame()">全部歸零</button>
@@ -494,6 +569,22 @@
 
     <!-- 中央計時與節數欄 -->
     <section class="center-col">
+      <div class="shot-clock-box">
+        <div class="shot-top">
+          <span class="shot-label">SHOT CLOCK（小表）</span>
+          <span class="shot-num" id="shotClock">24.0</span>
+        </div>
+        <div class="shot-presets" id="shotPresets">
+          <button class="chip-btn" data-sec="30" onclick="setShotPreset(30)">30s 小孩版</button>
+          <button class="chip-btn active-preset" data-sec="24" onclick="setShotPreset(24)">24s NBA</button>
+          <button class="chip-btn" data-sec="15" onclick="setShotPreset(15)">15s WeBA</button>
+        </div>
+        <div class="shot-actions">
+          <button class="chip-btn" id="shotToggleBtn" onclick="toggleShotClock()">小表啟停</button>
+          <button class="chip-btn" onclick="resetShotClock()">重置 (Tab)</button>
+        </div>
+      </div>
+
       <div class="period-row">
         <button class="poss-arrow active" id="possLeft" onclick="setPossession('left')" title="主隊球權">◀</button>
         <div class="period-badge" id="periodBadge" onclick="cyclePeriod()">Q1</div>
@@ -515,7 +606,6 @@
         <button class="chip-btn" onclick="setClockSeconds(600)">10 分 (FIBA)</button>
         <button class="chip-btn" onclick="setClockSeconds(720)">12 分 (NBA)</button>
         <button class="chip-btn" onclick="setClockSeconds(300)">5 分 (OT)</button>
-        <button class="chip-btn" style="border-color:#fbbf24;background:rgba(251,191,36,0.18);color:#fbbf24;font-weight:800" onclick="setClockSeconds(365)">WeBA (6分05秒)</button>
       </div>
 
       <div class="time-adjust">
@@ -652,6 +742,7 @@
       renderFouls('home');
       renderFouls('guest');
       resetClock();
+      resetShotClock();
     }
 
     function setPossession(side) {
@@ -681,7 +772,7 @@
       } catch (e) {}
     }
 
-    // 倒計時器（精準十分之一秒）
+    // 大表：單節倒計時器（精準十分之一秒）
     let defaultTenths = 6000; // 10:00
     let remainTenths = 6000;
     let clockTimer = null;
@@ -768,6 +859,61 @@
       renderClock();
     }
 
+    // 小表：進攻秒數計時器（30s 小孩版 / 24s NBA / 15s WeBA）
+    let shotDefaultTenths = 240;
+    let shotRemainTenths = 240;
+    let shotTimer = null;
+
+    function renderShotClock() {
+      const el = document.getElementById('shotClock');
+      const sec = Math.floor(shotRemainTenths / 10);
+      const tenths = shotRemainTenths % 10;
+      el.textContent = shotRemainTenths < 50 ? `${sec}.${tenths}` : `${String(sec).padStart(2, '0')}.${tenths}`;
+      el.classList.toggle('urgent', shotRemainTenths <= 50);
+    }
+
+    function setShotPreset(sec) {
+      clearInterval(shotTimer);
+      shotTimer = null;
+      shotDefaultTenths = sec * 10;
+      shotRemainTenths = shotDefaultTenths;
+      document.querySelectorAll('#shotPresets .chip-btn').forEach(btn => {
+        btn.classList.toggle('active-preset', Number(btn.dataset.sec) === sec);
+      });
+      document.getElementById('shotToggleBtn').textContent = '小表啟停';
+      renderShotClock();
+    }
+
+    function toggleShotClock() {
+      const btn = document.getElementById('shotToggleBtn');
+      if (shotTimer) {
+        clearInterval(shotTimer);
+        shotTimer = null;
+        btn.textContent = '小表啟停';
+      } else {
+        if (shotRemainTenths <= 0) shotRemainTenths = shotDefaultTenths;
+        btn.textContent = '小表暫停';
+        shotTimer = setInterval(() => {
+          shotRemainTenths--;
+          renderShotClock();
+          if (shotRemainTenths <= 0) {
+            clearInterval(shotTimer);
+            shotTimer = null;
+            btn.textContent = '小表啟停';
+            playBuzzer();
+          }
+        }, 100);
+      }
+    }
+
+    function resetShotClock() {
+      clearInterval(shotTimer);
+      shotTimer = null;
+      shotRemainTenths = shotDefaultTenths;
+      document.getElementById('shotToggleBtn').textContent = '小表啟停';
+      renderShotClock();
+    }
+
     function resetAllGame() {
       scores.home = 0; scores.guest = 0;
       document.getElementById('scoreHome').textContent = '0';
@@ -776,12 +922,29 @@
       renderFouls('home'); renderFouls('guest');
       setPeriod('Q1');
       resetClock();
+      resetShotClock();
     }
+
     document.addEventListener('keydown', (e) => {
       const tag = e.target && e.target.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target.isContentEditable) {
         return;
       }
+
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        if (e.repeat) return;
+        resetShotClock();
+        return;
+      }
+
+      if (e.code === 'Space' || e.key === ' ') {
+        e.preventDefault();
+        if (e.repeat) return;
+        toggleClock();
+        return;
+      }
+
       if (e.repeat) return;
 
       if (e.key === 'ArrowLeft') {
@@ -792,6 +955,9 @@
         addScore('guest', 1);
       }
     });
+
+    renderClock();
+    renderShotClock();
   </script>
 </body>
 </html>
