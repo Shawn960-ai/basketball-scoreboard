@@ -285,7 +285,7 @@
       cursor: pointer;
     }
 
-    /* 中央計時器與節數控制欄：收緊間距 */
+    /* 中央計時器與節數控制欄 */
     .center-col {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -296,11 +296,11 @@
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      min-width: 268px;
+      min-width: 300px;
       backdrop-filter: blur(16px);
     }
 
-    /* 24秒進攻計時器區塊 */
+    /* 24秒進攻計時器區塊（數字與大表同大） */
     .shot-clock-box {
       width: 100%;
       background: rgba(0, 0, 0, 0.34);
@@ -312,7 +312,7 @@
       align-items: center;
       gap: 6px;
     }
-   .shot-top {
+    .shot-top {
       width: 100%;
       display: flex;
       flex-direction: column;
@@ -338,7 +338,7 @@
     }
     .shot-num.urgent {
       color: var(--danger);
-      text-shadow: 0 0 18px rgba(239, 68, 68, 0.75);
+      text-shadow: 0 0 24px rgba(239, 68, 68, 0.75);
     }
     .shot-presets {
       display: flex;
@@ -745,7 +745,7 @@
       renderFouls('home');
       renderFouls('guest');
       resetClock();
-      resetShotClock();
+      resetShotClock(false);
     }
 
     function setPossession(side) {
@@ -780,6 +780,48 @@
     let remainTenths = 6000;
     let clockTimer = null;
 
+    // 小表：進攻秒數計時器（30s 小孩版 / 24s NBA / 15s WeBA）
+    let shotDefaultTenths = 240;
+    let shotRemainTenths = 240;
+    let shotTimer = null;
+    let shotLockedByGameClock = false;
+
+    function getGameRemainSec() {
+      return remainTenths / 10;
+    }
+
+    function stopGameClockForBuzzer() {
+      clearInterval(clockTimer);
+      clockTimer = null;
+      const btn = document.getElementById('startBtn');
+      btn.textContent = '繼續計時';
+      btn.classList.remove('running');
+    }
+
+    function stopShotClockForBuzzer() {
+      clearInterval(shotTimer);
+      shotTimer = null;
+      const btn = document.getElementById('shotToggleBtn');
+      if (!shotLockedByGameClock) btn.textContent = '小表啟停';
+    }
+
+    function syncShotClockWithGameClock() {
+      const shotSec = shotDefaultTenths / 10;
+      const locked = getGameRemainSec() < shotSec;
+      shotLockedByGameClock = locked;
+
+      const btn = document.getElementById('shotToggleBtn');
+      if (locked) {
+        clearInterval(shotTimer);
+        shotTimer = null;
+        btn.textContent = '已鎖定';
+      } else if (!shotTimer) {
+        btn.textContent = '小表啟停';
+      }
+      renderShotClock();
+      return locked;
+    }
+
     function renderClock() {
       const el = document.getElementById('gameClock');
       const pad = n => String(n).padStart(2, '0');
@@ -808,6 +850,7 @@
       btn.textContent = '開始計時';
       btn.classList.remove('running');
       renderClock();
+      syncShotClockWithGameClock();
     }
 
     function stepInput(id, delta) {
@@ -838,14 +881,15 @@
         if (remainTenths <= 0) remainTenths = defaultTenths;
         btn.textContent = '暫停';
         btn.classList.add('running');
+        syncShotClockWithGameClock();
         clockTimer = setInterval(() => {
           remainTenths--;
           renderClock();
+          syncShotClockWithGameClock();
           if (remainTenths <= 0) {
-            clearInterval(clockTimer);
-            clockTimer = null;
-            btn.textContent = '開始計時';
-            btn.classList.remove('running');
+            stopGameClockForBuzzer();
+            document.getElementById('startBtn').textContent = '開始計時';
+            stopShotClockForBuzzer();
             playBuzzer();
           }
         }, 100);
@@ -860,15 +904,16 @@
       btn.textContent = '開始計時';
       btn.classList.remove('running');
       renderClock();
+      syncShotClockWithGameClock();
     }
-
-    // 小表：進攻秒數計時器（30s 小孩版 / 24s NBA / 15s WeBA）
-    let shotDefaultTenths = 240;
-    let shotRemainTenths = 240;
-    let shotTimer = null;
 
     function renderShotClock() {
       const el = document.getElementById('shotClock');
+      if (shotLockedByGameClock) {
+        el.textContent = 'OFF';
+        el.classList.add('urgent');
+        return;
+      }
       const sec = Math.floor(shotRemainTenths / 10);
       const tenths = shotRemainTenths % 10;
       el.textContent = shotRemainTenths < 50 ? `${sec}.${tenths}` : `${String(sec).padStart(2, '0')}.${tenths}`;
@@ -884,10 +929,12 @@
         btn.classList.toggle('active-preset', Number(btn.dataset.sec) === sec);
       });
       document.getElementById('shotToggleBtn').textContent = '小表啟停';
-      renderShotClock();
+      syncShotClockWithGameClock();
     }
 
     function toggleShotClock() {
+      if (syncShotClockWithGameClock()) return;
+
       const btn = document.getElementById('shotToggleBtn');
       if (shotTimer) {
         clearInterval(shotTimer);
@@ -902,20 +949,22 @@
           if (shotRemainTenths <= 0) {
             clearInterval(shotTimer);
             shotTimer = null;
-            btn.textContent = '小表啟停';
+            document.getElementById('shotToggleBtn').textContent = '小表啟停';
+            stopGameClockForBuzzer();
             playBuzzer();
           }
         }, 100);
       }
     }
 
-    // 僅重置並保持暫停（給按鈕用）
     function resetShotClock(autoStart = false) {
       clearInterval(shotTimer);
       shotTimer = null;
       shotRemainTenths = shotDefaultTenths;
-      renderShotClock();
 
+      if (syncShotClockWithGameClock()) return;
+
+      renderShotClock();
       const btn = document.getElementById('shotToggleBtn');
       if (!autoStart) {
         btn.textContent = '小表啟停';
@@ -929,13 +978,13 @@
         if (shotRemainTenths <= 0) {
           clearInterval(shotTimer);
           shotTimer = null;
-          btn.textContent = '小表啟停';
+          document.getElementById('shotToggleBtn').textContent = '小表啟停';
+          stopGameClockForBuzzer();
           playBuzzer();
         }
       }, 100);
     }
-    
-    
+
     function resetAllGame() {
       scores.home = 0; scores.guest = 0;
       document.getElementById('scoreHome').textContent = '0';
@@ -944,7 +993,7 @@
       renderFouls('home'); renderFouls('guest');
       setPeriod('Q1');
       resetClock();
-      resetShotClock();
+      resetShotClock(false);
     }
 
     document.addEventListener('keydown', (e) => {
@@ -954,14 +1003,12 @@
       }
 
       if (e.key === 'Tab') {
-        const tag = e.target && e.target.tagName;
-        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target.isContentEditable) {
-          return;
-        }
         e.preventDefault();
         e.stopPropagation();
         if (e.repeat) return;
-        resetShotClock(true); // ← 改成這樣，按 Tab 才會自己開始
+        if (!syncShotClockWithGameClock()) {
+          resetShotClock(true);
+        }
         return;
       }
 
@@ -981,10 +1028,10 @@
         e.preventDefault();
         addScore('guest', 1);
       }
-    });
+    }, true);
 
     renderClock();
-    renderShotClock();
+    syncShotClockWithGameClock();
   </script>
 </body>
 </html>
