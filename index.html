@@ -312,12 +312,12 @@
       align-items: center;
       gap: 6px;
     }
-    .shot-top {
+   .shot-top {
       width: 100%;
       display: flex;
-      justify-content: space-between;
+      flex-direction: column;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
     }
     .shot-label {
       font-size: 0.74rem;
@@ -326,12 +326,15 @@
       letter-spacing: 0.06em;
     }
     .shot-num {
-      font-size: 1.85rem;
+      font-size: clamp(2.8rem, 6.5vw, 4.3rem);
       font-weight: 900;
       font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
       color: var(--amber);
       line-height: 1;
-      text-shadow: 0 0 16px rgba(251, 191, 36, 0.45);
+      width: 100%;
+      text-align: center;
+      text-shadow: 0 0 24px rgba(251, 191, 36, 0.55);
     }
     .shot-num.urgent {
       color: var(--danger);
