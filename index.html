@@ -955,7 +955,7 @@
       syncShotClockWithGameClock();
     }
 
-   function toggleShotClock() {
+    function toggleShotClock() {
       if (syncShotClockWithGameClock()) return;
 
       const btn = document.getElementById('shotToggleBtn');
@@ -981,7 +981,6 @@
       }
     }
 
-    
     function resetShotClock(autoStart = false) {
       clearInterval(shotTimer);
       shotTimer = null;
@@ -991,24 +990,13 @@
 
       renderShotClock();
       const btn = document.getElementById('shotToggleBtn');
-      
+      if (!autoStart) {
+        btn.textContent = '小表啟停';
+        return;
+      }
 
       btn.textContent = '小表暫停';
       startGameClockIfPaused();
-      shotTimer = setInterval(() => {
-        shotRemainTenths--;
-        renderShotClock();
-        if (shotRemainTenths <= 0) {
-          clearInterval(shotTimer);
-          shotTimer = null;
-          document.getElementById('shotToggleBtn').textContent = '小表啟停';
-          stopGameClockForBuzzer();
-          playBuzzer();
-        }
-      }, 100);
-    }
-
-      btn.textContent = '小表暫停';
       shotTimer = setInterval(() => {
         shotRemainTenths--;
         renderShotClock();
