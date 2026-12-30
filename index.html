@@ -707,6 +707,10 @@
       void el.offsetWidth;
       el.classList.add('pop');
       setTimeout(() => el.classList.remove('pop'), 160);
+
+      if (delta > 0) {
+        resetShotClock(true);
+      }
     }
 
     function addFoul(team, delta) {
