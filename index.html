@@ -809,6 +809,25 @@
       if (!shotLockedByGameClock) btn.textContent = '小表啟停';
     }
 
+    function startGameClockIfPaused() {
+      if (clockTimer) return;
+      if (remainTenths <= 0) return;
+      const btn = document.getElementById('startBtn');
+      btn.textContent = '暫停';
+      btn.classList.add('running');
+      clockTimer = setInterval(() => {
+        remainTenths--;
+        renderClock();
+        syncShotClockWithGameClock();
+        if (remainTenths <= 0) {
+          stopGameClockForBuzzer();
+          document.getElementById('startBtn').textContent = '開始計時';
+          stopShotClockForBuzzer();
+          playBuzzer();
+        }
+      }, 100);
+    }
+
     function syncShotClockWithGameClock() {
       const shotSec = shotDefaultTenths / 10;
       const locked = getGameRemainSec() < shotSec;
@@ -936,7 +955,7 @@
       syncShotClockWithGameClock();
     }
 
-    function toggleShotClock() {
+   function toggleShotClock() {
       if (syncShotClockWithGameClock()) return;
 
       const btn = document.getElementById('shotToggleBtn');
@@ -947,6 +966,7 @@
       } else {
         if (shotRemainTenths <= 0) shotRemainTenths = shotDefaultTenths;
         btn.textContent = '小表暫停';
+        startGameClockIfPaused();
         shotTimer = setInterval(() => {
           shotRemainTenths--;
           renderShotClock();
@@ -961,6 +981,7 @@
       }
     }
 
+    
     function resetShotClock(autoStart = false) {
       clearInterval(shotTimer);
       shotTimer = null;
@@ -974,6 +995,21 @@
         btn.textContent = '小表啟停';
         return;
       }
+
+      btn.textContent = '小表暫停';
+      startGameClockIfPaused();
+      shotTimer = setInterval(() => {
+        shotRemainTenths--;
+        renderShotClock();
+        if (shotRemainTenths <= 0) {
+          clearInterval(shotTimer);
+          shotTimer = null;
+          document.getElementById('shotToggleBtn').textContent = '小表啟停';
+          stopGameClockForBuzzer();
+          playBuzzer();
+        }
+      }, 100);
+    }
 
       btn.textContent = '小表暫停';
       shotTimer = setInterval(() => {
