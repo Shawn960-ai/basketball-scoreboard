@@ -991,10 +991,7 @@
 
       renderShotClock();
       const btn = document.getElementById('shotToggleBtn');
-      if (!autoStart) {
-        btn.textContent = '小表啟停';
-        return;
-      }
+      
 
       btn.textContent = '小表暫停';
       startGameClockIfPaused();
