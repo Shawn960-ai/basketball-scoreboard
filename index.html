@@ -779,6 +779,29 @@
       } catch (e) {}
     }
 
+    // 最後 5、4、3、2、1 秒倒數短音
+    function playCountdownTick() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = 880;
+        gain.gain.setValueAtTime(0.25, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.14);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.15);
+      } catch (e) {}
+    }
+
+    function maybePlayCountdown(tenths) {
+      if (tenths === 50 || tenths === 40 || tenths === 30 || tenths === 20 || tenths === 10) {
+        playCountdownTick();
+      }
+    }
+
     // 大表：單節倒計時器（精準十分之一秒）
     let defaultTenths = 6000; // 10:00
     let remainTenths = 6000;
@@ -817,6 +840,7 @@
       btn.classList.add('running');
       clockTimer = setInterval(() => {
         remainTenths--;
+        maybePlayCountdown(remainTenths);
         renderClock();
         syncShotClockWithGameClock();
         if (remainTenths <= 0) {
@@ -907,6 +931,7 @@
         syncShotClockWithGameClock();
         clockTimer = setInterval(() => {
           remainTenths--;
+          maybePlayCountdown(remainTenths);
           renderClock();
           syncShotClockWithGameClock();
           if (remainTenths <= 0) {
@@ -969,6 +994,7 @@
         startGameClockIfPaused();
         shotTimer = setInterval(() => {
           shotRemainTenths--;
+          maybePlayCountdown(shotRemainTenths);
           renderShotClock();
           if (shotRemainTenths <= 0) {
             clearInterval(shotTimer);
@@ -999,6 +1025,7 @@
       startGameClockIfPaused();
       shotTimer = setInterval(() => {
         shotRemainTenths--;
+        maybePlayCountdown(shotRemainTenths);
         renderShotClock();
         if (shotRemainTenths <= 0) {
           clearInterval(shotTimer);
